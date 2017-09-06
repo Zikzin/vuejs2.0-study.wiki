@@ -554,3 +554,194 @@
         `})`
 
 ### 八、Component 父子组件关系
+- 在实际开发中我们经常会遇到在一个自定义组件中要使用其他自定义组件，这就需要一个父子组件关系。
+- 1、构造器外部写局部注册组件
+  - 上面上课我们都把局部组件的编写放到了构造器内部，如果组件代码量很大，会影响构造器的可读性，造成拖拉和错误。
+  - 我们把组件编写的代码放到构造器外部或者说单独文件。
+  - 我们需要先声明一个对象,对象里就是组件的内容。
+  
+
+`var jspang = {`
+
+   `template:`<div>Panda from China!</div>``
+
+`}`
+
+  - 声明好对象后在构造器里引用就可以了。
+
+`components:{`
+
+    `"jspang":jspang`
+
+`}`
+
+  - html中引用
+
+   `<jspang></jspang>`
+
+- 2、父子组件的嵌套
+  - 我们先声明一个父组件，比如叫jspang，然后里边我们加入一个city组件，我们来看这样的代码如何写。
+
+    `<div id="app">`
+
+      `<jspang></jspang>  `
+
+    `</div>`
+
+    `<script type="text/javascript">`
+
+       `var city={`
+
+           `template:`<div>Sichuan of China</div>``
+
+       `}`
+
+        `var jspang = {`
+
+            `template:`<div>`
+
+                    `<p> Panda from China!</p>`
+
+                    `<city></city>`
+
+            `</div>`,`
+
+            `components:{`
+
+                `"city":city`
+
+            `}`
+
+        `}`
+
+        `var app=new Vue({`
+
+            `el:'#app',`
+
+            `components:{`
+
+                `"jspang":jspang`
+
+            `}`
+           
+        `})`
+
+    `</script>`
+
+### 九、Component 标签
+- <component></component>标签是Vue框架自定义的标签，它的用途就是可以动态绑定我们的组件，根据数据的不同更换不同的组件。
+- 1.我们先在构造器外部定义三个不同的组件，分别是componentA,componentB和componentC.
+   
+
+` var componentA={`
+
+     `template:`<div>I'm componentA</div>``
+
+`}`
+
+ `var componentB={`
+
+      `template:`<div>I'm componentB</div>``
+
+`}`
+
+`var componentC={`
+
+    `template:`<div>I'm componentC</div>``
+
+`}`
+
+- 2.我们在构造器的components选项里加入这三个组件。
+
+`components:{`
+
+    `"componentA":componentA,`
+
+    `"componentB":componentB,`
+
+    `"componentC":componentC,`
+
+`}`
+
+- 3.我们在html里插入component标签，并绑定who数据，根据who的值不同，调用不同的组件。
+
+`<component v-bind:is="who"></component>`
+
+- 这就是我们的组件标签的基本用法。我们提高以下，给页面加个按钮，每点以下更换一个组件。
+
+` <div id="app">`
+
+       `<component v-bind:is="who"></component>`
+
+       `<button @click="changeComponent">changeComponent</button>`
+
+    `</div>`
+
+ 
+    `<script type="text/javascript">`
+
+        `var componentA={`
+
+            `template:`<div style="color:red;">I'm componentA</div>``
+
+        `}`
+
+        `var componentB={`
+
+            `template:`<div style="color:green;">I'm componentB</div>``
+
+        `}`
+
+        `var componentC={`
+
+            `template:`<div style="color:pink;">I'm componentC</div>``
+
+        `}`
+
+       
+        `var app=new Vue({`
+
+            `el:'#app',`
+
+            `data:{`
+
+                `who:'componentA'`
+
+            `},`
+
+            `components:{`
+
+                `"componentA":componentA,`
+
+                `"componentB":componentB,`
+
+                `"componentC":componentC,`
+
+            `},`
+
+            `methods:{`
+
+                `changeComponent:function(){`
+
+                    `if(this.who=='componentA'){`
+
+                        `this.who='componentB';`
+
+                    `}else if(this.who=='componentB'){`
+
+                        `this.who='componentC';`
+
+                    `}else{`
+
+                        `this.who='componentA';`
+
+                    `}`
+
+                `}`
+
+            `}`
+
+        `})`
+
+    `</script>`
+
