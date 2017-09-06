@@ -338,3 +338,219 @@
 
 ### 五、Template 制作模版
 
+- 1、直接写在选项里的模板
+
+  - 直接在构造器里的template选项后边编写。这种写法比较直观，但是如果模板html代码太多，不建议这么写。
+  
+` var app=new Vue({`
+
+     `el:'#app',`
+
+     `data:{`
+
+         `message:'hello Vue!'`
+
+      `},`
+
+     `template:``
+
+        `<h1 style="color:red">我是选项模板</h1>`
+
+     ```
+`})`
+
+   - 这里需要注意的是模板的标识不是单引号和双引号，而是，就是Tab上面的键（撇号）。
+
+- 2、写在<template>标签里的模板
+
+  - 这种写法更像是在写HTML代码，就算不会写Vue的人，也可以制作页面。
+
+` <template id="demo2">`
+
+             `<h2 style="color:red">我是template标签模板</h2>`
+
+    `</template>`
+
+ 
+    `<script type="text/javascript">`
+
+        `var app=new Vue({`
+
+            `el:'#app',`
+
+            `data:{`
+
+                `message:'hello Vue!'`
+
+            `},`
+
+            `template:'#demo2'`
+
+        `})`
+
+    `</script>`
+
+- 这节课我们学习了Template的三种写法，以后学习到vue-cli的时候还会学到一种xxx.vue的写法。
+
+
+### 六、Component 初识组件
+- component组件是Vue学习的重点、重点、重点，其实组件就是制作自定义的标签，这些标签在HTML中是没有的。比如：<jspang></jspang>。
+- 1、全局化注册组件
+  - 全局化就是在构造器的外部用Vue.component来注册，我们注册现在就注册一个<jspang></jspang>的组件来体验一下。
+   
+`    <div id="app">`
+
+        `<jspang></jspang>`
+
+    `</div>`
+ 
+    `<script type="text/javascript">`
+
+        `//注册全局组件`
+
+        `Vue.component('jspang',{`
+
+            `template:`<div style="color:red;">全局化注册的jspang标签</div>``
+
+        `})`
+
+        `var app=new Vue({`
+
+            `el:'#app',`
+
+            `data:{`
+
+            `}`
+
+        `})`
+
+    `</script>`
+
+   - 我们在javascript里注册了一个组件，在HTML中调用了他。这就是最简单的一个组件的编写方法，并且它可以放到多个构造器的作用域里。
+
+- 2、局部注册组件
+  - 局部注册组件和全局注册组件是向对应的，局部注册的组件只能在组件注册的作用域里进行使用，其他作用域使用无效。
+   
+`    <div id="app">`
+
+      `<panda></panda>`
+
+    `</div>`
+ 
+    `<script type="text/javascript">`
+
+        `var app=new Vue({`
+
+            `el:'#app',`
+
+            `components:{`
+
+                `"panda":{`
+
+                    `template:`<div style="color:red;">局部注册的panda标签</div>``
+
+                `}`
+
+            `}`
+
+        `})`
+
+    `</script>`
+
+   - 注意这里的panda一定要有双引号，字符串才会有效。
+
+- 组件和指令的区别
+   - 组件注册的是一个标签，而指令注册的是已有标签里的一个属性。在实际开发中我们还是用组件比较多，指令用的比较少。因为指令看起来封装的没那么好，这只是个人观点。
+
+### 七、Component 组件props 属性设置
+- props选项就是设置和获取标签上的属性值的，例如我们有一个自定义的组件<panda></panda>,这时我们想给他加个标签属性写成<panda here=’China’></panda> 意思就是熊猫来自中国，当然这里的China可以换成任何值。定义属性的选项是props。
+- 1、定义属性并获取属性值
+  - 定义属性我们需要用props选项，加上数组形式的属性名称，例如：props:[‘here’]。在组件的模板里读出属性值只需要用插值的形式，例如{{ here }}.
+  
+   ` <div id="app">`
+
+      `<panda here="China"></panda>`
+
+    `</div>`
+ 
+    `<script type="text/javascript">`
+
+        `var app=new Vue({`
+
+            `el:'#app',`
+
+            `components:{`
+
+                `"panda":{`
+
+                    `template:`<div style="color:red;">Panda from {{ here }}.</div>`,`
+
+                    `props:['here']`
+
+                `}`
+
+            `}`
+
+        `})`
+
+    `</script>`
+
+
+     - 上面的代码定义了panda的组件，并用props设置了here的属性值，在here属性值里传递了China给组件。
+     - 最后输出的结果是红色字体的Panda from China.
+- 2、属性中带’-‘的处理方式
+  - 我们在写属性时经常会加入’-‘来进行分词，比如：<panda   from-here=”China”></panda>，那这时我们在props里如果写成props:[‘form-here’]是错误的，我们必须用小驼峰式写法props:[‘formHere’]。
+  
+ `  <panda from-here="China"></panda>`
+   
+   `var app=new Vue({`
+
+            `el:'#app',`
+
+            `components:{`
+
+                `"panda":{`
+
+                    `template:`<div style="color:red;">Panda from {{ here }}.</div>`,`
+
+                    `props:['fromHere']`
+
+                `}`
+
+            `}`
+
+        `})`
+
+   - PS：因为这里有坑，所以还是少用-为好。
+
+- 3、在构造器里向组件中传值
+
+   - 把构造器中data的值传递给组件，我们只要进行绑定就可以了。就是我们第一季学的v-bind:xxx.
+   
+   	`<panda v-bind:here="message"></panda>`
+    
+        `var app=new Vue({`
+
+            `el:'#app',`
+
+            `data:{`
+
+               `message:'SiChuan' `
+
+            `},`
+
+            `components:{`
+
+                `"panda":{`
+
+                    `template:`<div style="color:red;">Panda from {{ here }}.</div>`,`
+
+                    `props:['here']`
+
+                `}`
+
+            `}`
+
+        `})`
+
+### 八、Component 父子组件关系
