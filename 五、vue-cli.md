@@ -427,3 +427,21 @@
 ### 一、npm run build 命令
 - 有小伙伴问我，如何把写好的Vue网页放到服务器上，那我就在这里讲解一下，主要的命令就是要用到npm run build 命令。我们在命令行中输入npm run build命令后，vue-cli会自动进行项目发布打包。你在package.json文件的scripts字段中可以看出，你执行的npm run build命令就相对执行的 node build/build.js 。
 - package.json的scripts 字段：
+
+`"scripts": {`
+
+    `"dev": "node build/dev-server.js",`
+
+    `"build": "node build/build.js"`
+
+  `},`
+
+- 在执行完npm run build命令后，在你的项目根目录生成了dist文件夹，这个文件夹里边就是我们要传到服务器上的文件。
+
+
+
+
+
+
+
+
