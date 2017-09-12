@@ -366,4 +366,64 @@
 `}`
 
 
-- .babelrc
+### .babelrc
+- Babel解释器的配置文件，存放在根目录下。Babel是一个转码器，项目里需要用它将ES6代码转为ES5代码。如果你想了解更多，可以查看babel的知识。
+
+`{`
+
+  `//设定转码规则`
+
+  `"presets": [`
+
+    `["env", { "modules": false }],`
+
+    `"stage-2"`
+
+  `],`
+
+  `//转码用的插件`
+
+  `"plugins": ["transform-runtime"],`
+
+  `"comments": false,`
+
+  `//对BABEL_ENV或者NODE_ENV指定的不同的环境变量，进行不同的编译操作`
+
+  `"env": {`
+
+    `"test": {`
+
+      `"presets": ["env", "stage-2"],`
+
+      `"plugins": [ "istanbul" ]`
+
+    `}`
+
+  `}`
+
+`}`
+
+### .editorconfig
+- 该文件定义项目的编码规范，编译器的行为会与.editorconfig文件中定义的一致，并且其优先级比编译器自身的设置要高，这在多人合作开发项目时十分有用而且必要。
+
+`root = true`
+ 
+`[*]    // 对所有文件应用下面的规则`
+
+`charset = utf-8                    // 编码规则用utf-8`
+
+`indent_style = space               // 缩进用空格`
+
+`indent_size = 2                    // 缩进数量为2个空格`
+
+`end_of_line = lf                   // 换行符格式`
+
+`insert_final_newline = true        // 是否在文件的最后插入一个空行`
+
+`trim_trailing_whitespace = true    // 是否删除行尾的空格`
+
+## 三、解读Vue-cli的模板
+- Vue-cli的模板操作，包括增加模板，修改模板，以及一个常规模板的基本结构。
+### 一、npm run build 命令
+- 有小伙伴问我，如何把写好的Vue网页放到服务器上，那我就在这里讲解一下，主要的命令就是要用到npm run build 命令。我们在命令行中输入npm run build命令后，vue-cli会自动进行项目发布打包。你在package.json文件的scripts字段中可以看出，你执行的npm run build命令就相对执行的 node build/build.js 。
+- package.json的scripts 字段：
