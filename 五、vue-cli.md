@@ -9,4 +9,8 @@
 - 如果vue -V的命令管用了，说明已经顺利的把vue-cli安装到我们的计算机里了。
 
 ## 二、初始化项目
- 我们用vue init命令来初始化项目，具体看一下这条命令的使用方法。
+- 我们用vue init命令来初始化项目，具体看一下这条命令的使用方法。
+
+`$ vue init <template-name> <project-name>`
+
+- init：表示我要用vue-cli来初始化项目
