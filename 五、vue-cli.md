@@ -14,3 +14,299 @@
 `$ vue init <template-name> <project-name>`
 
 - init：表示我要用vue-cli来初始化项目
+
+- <template-name>：表示模板名称，vue-cli官方为我们提供了5种模板：
+  - webpack-一个全面的webpack+vue-loader的模板，功能包括热加载，linting,检测和CSS扩展。
+  - webpack-simple-一个简单webpack+vue-loader的模板，不包含其他功能，让你快速的搭建vue的开发环境。
+  - browserify-一个全面的Browserify+vueify 的模板，功能包括热加载，linting,单元检测。
+  - browserify-simple-一个简单Browserify+vueify的模板，不包含其他功能，让你快速的搭建vue的开发环境。
+  - simple-一个最简单的单页应用模板。
+
+- <project-name>：标识项目名称，这个你可以根据自己的项目来起名字。
+
+- 在实际开发中，一般我们都会使用webpack这个模板，那我们这里也安装这个模板，在命令行输入以下命令：
+
+`vue init webpack vuecliTest`
+
+- 输入命令后，会询问我们几个简单的选项，我们根据自己的需要进行填写就可以了。
+  - Project name :项目名称 ，如果不需要更改直接回车就可以了。注意：这里不能使用大写，所以我把名称改成了vueclitest
+  - Project description:项目描述，默认为A Vue.js project,直接回车，不用编写。
+  - Author：作者，如果你有配置git的作者，他会读取。
+  - Install  vue-router? 是否安装vue的路由插件，我们这里需要安装，所以选择Y
+  - Use ESLint to lint your code? 是否用ESLint来限制你的代码错误和风格。我们这里不需要输入n，如果你是大型团队开发，最好是进行配置。
+  - setup unit tests with  Karma + Mocha? 是否需要安装单元测试工具Karma+Mocha，我们这里不需要，所以输入n。
+  - Setup e2e tests with Nightwatch?是否安装e2e来进行用户行为模拟测试，我们这里不需要，所以输入n。
+
+- 初始化好了第一步。命令行提示我们现在可以作的三件事情。
+  - 1、cd vuecliTest  进入我们的vue项目目录。
+  - 2、npm install  安装我们的项目依赖包，也就是安装package.json里的包，如果你网速不好，你也可以使用cnpm来安装。
+  - 3、npm run dev 开发模式下运行我们的程序。给我们自动构建了开发用的服务器环境和在浏览器中打开，并实时监视我们的代码更改，即时呈现给我们。
+
+## 二、Vue-cli项目结构讲解
+
+- vue-cli脚手架工具就是为我们搭建了开发所需要的环境，为我们省去了很多精力。有必要对这个环境进行熟悉，我们就从项目的结构讲起。
+- Ps：由于版本实时更新和你选择安装的不同（这里列出的是模板为webpack的目录结构），所以你看到的有可能和下边的有所差别。
+
+
+`|-- build                            // 项目构建(webpack)相关代码`
+
+`|   |-- build.js                     // 生产环境构建代码`
+
+`|   |-- check-version.js             // 检查node、npm等版本`
+
+`|   |-- dev-client.js                // 热重载相关`
+
+`|   |-- dev-server.js                // 构建本地服务器`
+
+`|   |-- utils.js                     // 构建工具相关`
+
+`|   |-- webpack.base.conf.js         // webpack基础配置`
+
+`|   |-- webpack.dev.conf.js          // webpack开发环境配置`
+
+`|   |-- webpack.prod.conf.js         // webpack生产环境配置`
+
+`|-- config                           // 项目开发环境配置`
+
+`|   |-- dev.env.js                   // 开发环境变量`
+
+`|   |-- index.js                     // 项目一些配置变量`
+
+`|   |-- prod.env.js                  // 生产环境变量`
+
+`|   |-- test.env.js                  // 测试环境变量`
+
+`|-- src                              // 源码目录`
+
+`|   |-- components                     // vue公共组件`
+
+`|   |-- store                          // vuex的状态管理`
+
+`|   |-- App.vue                        // 页面入口文件`
+
+`|   |-- main.js                        // 程序入口文件，加载各种公共组件`
+
+`|-- static                           // 静态文件，比如一些图片，json数据等`
+
+`|   |-- data                           // 群聊分析得到的数据用于数据可视化`
+
+`|-- .babelrc                         // ES6语法编译配置`
+
+`|-- .editorconfig                    // 定义代码格式`
+
+`|-- .gitignore                       // git上传需要忽略的文件格式`
+
+`|-- README.md                        // 项目说明`
+
+`|-- favicon.ico `
+
+`|-- index.html                       // 入口页面`
+
+`|-- package.json                     // 项目基本信息`
+
+### （1）package.json
+  - package.json文件是项目根目录下的一个文件，定义该项目开发所需要的各种模块以及一些项目配置信息（如项目名称、版本、描述、作者等）。
+  - package.json 里的scripts字段，这个字段定义了你可以用npm运行的命令。在开发环境下，在命令行工具中运行npm run dev 就相当于执行 node build/dev-server.js  .也就是开启了一个node写的开发行建议服务器。由此可以看出script字段是用来指定npm相关命令的缩写。
+
+`  "scripts": {`
+
+    `"dev": "node build/dev-server.js",`
+
+    `"build": "node build/build.js"`
+
+  `},`
+
+  - dependencies字段和devDependencies字段
+    - dependencies字段指项目运行时所依赖的模块；
+    - devDependencies字段指定了项目开发时所依赖的模块；
+
+###（2）webpack配置相关
+- 我们在上面说了运行npm run dev 就相当于执行了node build/dev-server.js,说明这个文件相当重要，先来熟悉一下它。 我贴出代码并给出重要的解释。
+- dev-server.js
+
+
+`// 检查 Node 和 npm 版本`
+
+`require('./check-versions')()`
+ 
+`// 获取 config/index.js 的默认配置`
+
+`var config = require('../config')`
+ 
+`// 如果 Node 的环境无法判断当前是 dev / product 环境`
+
+`// 使用 config.dev.env.NODE_ENV 作为当前的环境`
+ 
+
+`if (!process.env.NODE_ENV) process.env.NODE_ENV = JSON.parse(config.dev.env.NODE_ENV)`
+ 
+`// 使用 NodeJS 自带的文件路径工具`
+
+`var path = require('path')`
+ 
+
+`// 使用 express`
+
+`var express = require('express')`
+
+ 
+`// 使用 webpack`
+
+`var webpack = require('webpack')`
+
+ 
+`// 一个可以强制打开浏览器并跳转到指定 url 的插件`
+
+`var opn = require('opn')`
+
+ 
+`// 使用 proxyTable`
+
+`var proxyMiddleware = require('http-proxy-middleware')`
+
+ 
+`// 使用 dev 环境的 webpack 配置`
+
+`var webpackConfig = require('./webpack.dev.conf')`
+
+ 
+`// default port where dev server listens for incoming traffic`
+
+ 
+`// 如果没有指定运行端口，使用 config.dev.port 作为运行端口`
+
+`var port = process.env.PORT || config.dev.port`
+
+ 
+`// Define HTTP proxies to your custom API backend`
+
+`// https://github.com/chimurai/http-proxy-middleware`
+
+ 
+`// 使用 config.dev.proxyTable 的配置作为 proxyTable 的代理配置`
+
+`var proxyTable = config.dev.proxyTable`
+
+ 
+`// 使用 express 启动一个服务`
+
+`var app = express()`
+
+ 
+`// 启动 webpack 进行编译`
+
+`var compiler = webpack(webpackConfig)`
+
+ 
+`// 启动 webpack-dev-middleware，将 编译后的文件暂存到内存中`
+
+`var devMiddleware = require('webpack-dev-middleware')(compiler, {`
+
+  `publicPath: webpackConfig.output.publicPath,`
+
+  `stats: {`
+
+    `colors: true,`
+
+    `chunks: false`
+
+  `}`
+
+`})`
+ 
+`// 启动 webpack-hot-middleware，也就是我们常说的 Hot-reload`
+
+`var hotMiddleware = require('webpack-hot-middleware')(compiler)`
+
+`// force page reload when html-webpack-plugin template changes`
+
+`compiler.plugin('compilation', function (compilation) {`
+
+  `compilation.plugin('html-webpack-plugin-after-emit', function (data, cb) {`
+
+    `hotMiddleware.publish({ action: 'reload' })`
+
+    `cb()`
+
+  `})`
+
+`})`
+ 
+`// proxy api requests`
+
+`// 将 proxyTable 中的请求配置挂在到启动的 express 服务上`
+
+`Object.keys(proxyTable).forEach(function (context) {`
+
+  `var options = proxyTable[context]`
+
+  `if (typeof options === 'string') {`
+
+    `options = { target: options }`
+
+  `}`
+
+  `app.use(proxyMiddleware(context, options))`
+
+`})`
+ 
+`// handle fallback for HTML5 history API`
+
+`// 使用 connect-history-api-fallback 匹配资源，如果不匹配就可以重定向到指定地址`
+
+`app.use(require('connect-history-api-fallback')())`
+ 
+`// serve webpack bundle output`
+
+`// 将暂存到内存中的 webpack 编译后的文件挂在到 express 服务上`
+
+`app.use(devMiddleware)`
+ 
+`// enable hot-reload and state-preserving`
+
+`// compilation error display`
+
+`// 将 Hot-reload 挂在到 express 服务上`
+
+`app.use(hotMiddleware)`
+ 
+`// serve pure static assets`
+
+`// 拼接 static 文件夹的静态资源路径`
+
+`var staticPath = path.posix.join(config.dev.assetsPublicPath, config.dev.assetsSubDirectory)`
+
+`// 为静态资源提供响应服务`
+
+`app.use(staticPath, express.static('./static'))`
+ 
+`// 让我们这个 express 服务监听 port 的请求，并且将此服务作为 dev-server.js 的接口暴露`
+
+`module.exports = app.listen(port, function (err) {`
+
+  `if (err) {`
+
+    `console.log(err)`
+
+    `return`
+
+  `}`
+
+  `var uri = 'http://localhost:' + port`
+
+  `console.log('Listening at ' + uri + '\n')`
+ 
+  `// when env is testing, don't need open it`
+
+  `// 如果不是测试环境，自动打开浏览器并跳到我们的开发地址`
+
+  `if (process.env.NODE_ENV !== 'testing') {`
+
+    `opn(uri)`
+
+  `}`
+
+`})`
+
+- webpack.base.confg.js   webpack的基础配置文件
+
