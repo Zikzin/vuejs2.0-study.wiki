@@ -305,7 +305,401 @@
 - 总结：这节课学的内容在路由配置里经常用到，比如我们作一个购物模块，购物模块里有很多相同的元素，我们就会利用这种子路由的形式，先定一个父页面，然后再修改子页面。
 
 ## 三、vue-router如何参数传递
+- 开发中，参数的传递是个最基本的业务需求。通过URL地址来传递参数是一个形式，这节课我们就看看vue-router为我们提供了那些传递参数的功能。我们先想象一个基本需求，就是在我们点击导航菜单时，跳转页面上能显示出当前页面的路径，来告诉用户你想在所看的页面位置（类似于面包屑导航）。
+### 1、用name传递参数
+- 两步完成用name传值并显示在模板里：
+  - （1）在路由文件src/router/index.js里配置name属性。
+  
+`   routes: [`
 
+    `{`
 
+      `path: '/',`
 
+      `name: 'Hello',`
+
+      `component: Hello`
+
+    `}`
+
+ `]`
+
+  - （2）模板里(src/App.vue)用$router.name的形势接收，比如直接在模板中显示：
+  	
+  `<p>{{ $route.name}}</p>`
+
+### 2、通过<router-link> 标签中的to传参
+
+- 也许你也会觉的上边的传参很不正规，也不方便，其实我们多数传参是不用name进行传参的，我们用<router-link>标签中的to属性进行传参，需要您注意的是这里的to要进行一个绑定，写成:to。先来看一下这种传参方法的基本语法：
+
+`<router-link :to="{name:xxx,params:{key:value}}">valueString</router-link>`
+
+- 这里的to前边是带冒号的，然后后边跟的是一个对象形式的字符串.
+  - name：就是我们在路由配置文件中起的name值。
+  - params：就是我们要传的参数，它也是对象形式，在对象里可以传递多个值。
+
+- 了解基本的语法后，我们改造一下我们的src/App.vue里的<router-link>标签,我们把hi1页面的<router-link>进行修改。
+
+` <router-link :to="{name:'hi1',params:{username:'jspang'}}">Hi页面1</router-link>`
+
+- 把src/reouter/index.js文件里给hi1配置的路由起个name,就叫hi1.
+
+` {path:'/hi1',name:'hi1',component:Hi1},`
+
+- 最后在模板里(src/components/Hi1.vue)用$route.params.username进行接收.
+
+ `{{$route.params.username}}`
+
+- 总结：
+  - 今天我们学习了两种传参的方法，一般会使用第二种方法。我们通过学习也知道了name的用途，一种作用是传参，一种作用是在传参时起到名称作用。传参的操作在实际开发中是基本的需求，我们一定要掌握好啊。
+
+## 四、单页面多路由区域操作
+- 实际需求是这样的，在一个页面里我们有2个以上<router-view>区域，我们通过配置路由的js文件，来操作这些区域的内容。例如，我们用vue-cli建立了新的项目，在src/App.vue里加上两个<router-view>标签，在<router-view>下面新写了两行<router-view>标签,并加入了些CSS样式。。
+
+` <router-view ></router-view>`
+
+ `<router-view name="left" style="float:left;width:50%;background-color:#ccc;height:300px;"></router-view>`
+
+ `<router-view name="right" style="float:right;width:50%;background-color:#c0c;height:300px;"></router-view>`
+
+- 现在的页面中有了三个<router-view>标签，也就是说我们需要在路由里配置这三个区域，配置主要是在components字段里进行。
+
+`import Vue from 'vue'`
+
+`import Router from 'vue-router'`
+
+`import Hello from '@/components/Hello'`
+
+`import Hi1 from '@/components/Hi1'`
+
+`import Hi2 from '@/components/Hi2'`
+ 
+`Vue.use(Router)`
+ 
+`export default new Router({`
+
+  `routes: [`
+
+    `{`
+
+      `path: '/',`
+
+      `components: {`
+
+        `default:Hello,`
+
+        `left:Hi1,`
+
+        `right:Hi2`
+
+      `}`
+
+    `},{`
+
+      `path: '/Hi',`
+
+      `components: {`
+
+        `default:Hello,`
+
+        `left:Hi2,`
+
+        `right:Hi1`
+
+      `}`
+
+    `}`
+ 
+  `]`
+
+`})`
+
+- 上边的代码我们编写了两个路径，一个是默认的‘/’，另一个是’/Hi’.在两个路径下的components里面，我们对三个区域都定义了显示内容。
+- 定义好后，我们需要在component文件夹下，新建Hi1.vue和Hi2.vue页面就可以了。
+   - Hi1.vue
+
+`   <template>`
+
+    `<div>`
+
+        `<h2>{{ msg }}</h2> `
+
+    `</div>`
+
+`</template>`
+
+ 
+`<script>`
+
+`export default {`
+
+  `name: 'hi1',`
+
+  `data () {`
+
+    `return {`
+
+      `msg: 'I am Hi1 page.'`
+
+    `}`
+
+  `}`
+
+`}`
+
+`</script>`
+
+   - Hi2.vue
+
+`<template>`
+
+    `<div>`
+
+        `<h2>{{ msg }}</h2>`
+
+    `</div>`
+
+`</template>`
+ 
+`<script>`
+
+`export default {`
+
+  `name: 'hi2',`
+
+  `data () {`
+
+    `return {`
+
+      `msg: 'I am Hi2 page.'`
+
+    `}`
+
+  `}`
+
+`}`
+
+`</script>`
+
+- 最后在App.vue中配置我们的<router-link>就可以了
+
+ 
+`<router-link to="/">首页</router-link> | `
+
+`<router-link to="/hi">Hi页面</router-link> |`
+
+## 五、vue-router 利用url传递参数
+
+- 我们在第3节虽然已经学会传递参数，但是我们这些老程序员的情怀还是利用url来传值，因为我们以前在前后端没有分开开发的时候，经常这样做。在实际开发也是有很多用URL传值的需求，比如我们在新闻列表中有很多新闻标题整齐的排列，我们需要点击每个新闻标题打开不同的新闻内容，这时在跳转路由时跟上新闻编号就十分实用。
+
+### 1、:冒号的形式传递参数
+- （1）我们可以在配置文件里以:冒号的形式传递参数，这就是对参数的绑定。
+   - 在配置文件里以冒号的形式设置参数。我们在/src/router/index.js文件里配置路由。
+
+`{`
+
+    `path:'/params/:newsId/:newsTitle',`
+
+     `component:Params`
+
+`}`
+
+   - 我们需要传递参数是新闻ID（newsId）和新闻标题（newsTitle）.所以我们在路由配置文件里制定了这两个值。
+
+- （2）在src/components目录下建立我们params.vue组件，也可以说是页面。我们在页面里输出了url传递的的新闻ID和新闻标题。
+
+`<template>`
+
+    `<div>`
+
+        `<h2>{{ msg }}</h2>`
+
+        `<p>新闻ID：{{ $route.params.newsId}}</p>`
+
+        `<p>新闻标题：{{ $route.params.newsTitle}}</p>`
+
+    `</div>`
+
+`</template>`
+ 
+`<script>`
+
+`export default {`
+
+  `name: 'params',`
+
+  `data () {`
+
+    `return {`
+
+      `msg: 'params page'`
+
+    `}`
+
+  `}`
+
+`}`
+
+`</script>`
+
+- （3）在App.vue文件里加入我们的<router-view>标签。这时候我们可以直接利用url传值了。
+
+ `<router-link to="/params/198/jspang website is very good">params</router-link> |`
+
+- （4）我们已经实现了以url方式进行传值，这在实际开发中经常使用，必须完全了解。
+
+### 2、正则表达式在URL传值中的应用
+- 上边的例子，我们传递了新闻编号，现在需求升级了，我们希望我们传递的新闻ID只能是数字的形式，这时候我们就需要在传递时有个基本的类型判断，vue是支持正则的。
+- 加入正则需要在路由配置文件里（/src/router/index.js）以圆括号的形式加入。
+
+ `path:'/params/:newsId(\\d+)/:newsTitle',`
+
+- 加入了正则，我们再传递数字之外的其他参数，params.vue组件就没有办法接收到。
+
+## 六、vue-router 的重定向-redirect
+- 开发中有时候我们虽然设置的路径不一致，但是我们希望跳转到同一个页面，或者说是打开同一个组件。这时候我们就用到了路由的重新定向redirect参数。
+### 1、redirect基本重定向
+- 我们只要在路由配置文件中（/src/router/index.js）把原来的component换成redirect参数就可以了。我们来看一个简单的配置。
+
+`export default new Router({`
+
+  `routes: [`
+
+    `{`
+
+      `path: '/',`
+
+      `component: Hello`
+
+    `},{`
+
+      `path:'/params/:newsId(\\d+)/:newsTitle',`
+
+      `component:Params`
+
+    `},{`
+
+      `path:'/goback',`
+
+      `redirect:'/'`
+
+    `}`
+ 
+  `]`
+
+`})`
+
+- 这里我们设置了goback路由，但是它并没有配置任何component（组件），而是直接redirect到path:’/’下了，这就是一个简单的重新定向。
+### 2、重定向时传递参数
+- 我们已经学会了通过url来传递参数，那我们重定向时如果也需要传递参数怎么办？其实vue也已经为我们设置好了，我们只需要在ridirect后边的参数里复制重定向路径的path参数就可以了。可能你看的有点晕，我们来看一段代码：
+
+`{`
+
+  `path:'/params/:newsId(\\d+)/:newsTitle',`
+
+  `component:Params`
+
+`},{`
+
+  `path:'/goParams/:newsId(\\d+)/:newsTitle',`
+
+  `redirect:'/params/:newsId(\\d+)/:newsTitle'`
+
+`}`
+
+- 已经有了一个params路由配置，我们在设置一个goParams的路由重定向，并传递了参数。这时候我们的路由参数就可以传递给params.vue组件了。参数接收方法和正常的路由接收方法一样。
+
+## 七、alias别名的使用
+- 使用alias别名的形式，我们也可以实现类似重定向的效果。
+- 1.首先我们在路由配置文件里（/src/router/index.js），给上节课的Home路径起一个别名，jspang。
+
+`{`
+
+    `path: '/hi1',`
+
+    `component: Hi1,`
+
+    `alias:'/jspang'`
+
+ `}`
+
+- 2.配置我们的<router-link>，起过别名之后，可以直接使用<router-link>标签里的to属性，进行重新定向。
+
+`<router-link to="/jspang">jspang</router-link>`
+
+### redirect和alias的区别
+- redirect：仔细观察URL，redirect是直接改变了url的值，把url变成了真实的path路径。
+- alias：URL路径没有别改变，这种情况更友好，让用户知道自己访问的路径，只是改变了<router-view>中的内容
+- 填个小坑：
+  - 别名请不要用在path为’/’中，如下代码的别名是不起作用的。
+  
+`{`
+
+  `path: '/',`
+
+  `component: Hello,`
+
+  `alias:'/home'`
+
+`}`
+
+- 在实际项目中我们遇到了这样的坑，开始以为是自己的代码写的有问题，找了两个小时作用。后来发现不是代码问题，只是vue不支持这样使用。我们犯过错误，踩过了坑，希望大家就不要踩了。
+
+## 八、路由的过渡动画
+- 在开发中有一种需求叫高端、大气、上档次。所以作为一个大前端有责任让你的程序开起来更酷炫。可以在页面切换时我们加入一些动画效果，提升我们程序的动效设计。这节课我们就学习一下路由的过渡动画效果制作。
+### 1、<transition>标签
+- 想让路由有过渡动画，需要在<router-view>标签的外部添加<transition>标签，标签还需要一个name属性。
+
+`<transition name="fade">`
+
+  `<router-view ></router-view>`
+
+`</transition>`
+
+- 我们在/src/App.vue文件里添加了<transition>标签，并给标签起了一个名字叫fade。
+
+### 2、css过渡类名：
+- 组件过渡过程中，会有四个CSS类名进行切换，这四个类名与transition的name属性有关，比如name=”fade”,会有如下四个CSS类名：
+  - （1） fade-enter:进入过渡的开始状态，元素被插入时生效，只应用一帧后立刻删除。
+  - （2） fade-enter-active:进入过渡的结束状态，元素被插入时就生效，在过渡过程完成后移除。
+  - （3） fade-leave:离开过渡的开始状态，元素被删除时触发，只应用一帧后立刻删除。
+  - （4） fade-leave-active:离开过渡的结束状态，元素被删除时生效，离开过渡完成后被删除。
+
+- 从上面四个类名可以看出，fade-enter-active和fade-leave-active在整个进入或离开过程中都有效，所以CSS的transition属性在这两个类下进行设置。
+- 那我们就在App.vue页面里加入四种CSS样式效果，并利用CSS3的transition属性控制动画的具体效果。代码如下：
+
+`.fade-enter {`
+
+  `opacity:0;`
+
+`}`
+
+`.fade-leave{`
+
+  `opacity:1;`
+
+`}`
+
+`.fade-enter-active{`
+
+  `transition:opacity .5s;`
+
+`}`
+
+`.fade-leave-active{`
+
+  `opacity:0;`
+
+  `transition:opacity .5s;`
+
+`}`
+
+- 上边的代码设置了改变透明度的动画过渡效果，但是默认的mode模式in-out模式，这并不是我们想要的。下面我们学一下mode模式。
+
+### 3、过渡模式mode：
+- in-out:新元素先进入过渡，完成之后当前元素过渡离开。
+- out-in:当前元素先进行过渡离开，离开完成后新元素过渡进入。
+
+## 九、mode的设置和404页面的处理
+- 在学习过渡效果的时候，我们学了mode的设置，但是在路由的属性中还有一个mode。这节课我们就学习一下另一个mode模式和404页面的设置。
 
