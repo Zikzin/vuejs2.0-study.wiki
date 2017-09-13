@@ -120,10 +120,189 @@
 
 ### 1、改造App.vue的导航代码
 - 我们需要先改造app.vue的导航代码，来实现基本的导航功能。我们用<router-link>标签增加了两个新的导航链接。
+- App.vue代码
+  
+`  <p>导航 ：`
+
+      `<router-link to="/">首页</router-link> | `
+
+      `<router-link to="/hi">Hi页面</router-link> |`
+
+      `<router-link to="/hi/hi1">-Hi页面1</router-link> |`
+
+      `<router-link to="/hi/hi2">-Hi页面2</router-link>`
+
+  `</p>`
+
+- 这时候我们再访问主页的时候导航栏就发生了变化。多出了两个自导航：Hi页面1  和 Hi页面2
+
+### 2、改写components/Hi.vue页面
+- 把Hi.vue改成一个通用的模板，加入<router-view>标签，给子模板提供插入位置。“Hi页面1”   和 “Hi页面2”  都相当于“Hi页面”的子页面，有点像继承关系。我们在“Hi页面”里加入<router-view>标签。
+- components/Hi.vue,就是第5行的代码，其他代码不变。
+
+`<template>`
+
+  `<div class="hello">`
+
+    `<h1>{{ msg }}</h1>`
  
+    `<router-view class="aaa"></router-view>`
 
+  `</div>`
 
+`</template>`
+ 
+`<script>`
 
+`export default {`
+
+  `name: 'hi',`
+
+  `data () {`
+
+    `return {`
+
+      `msg: 'Hi, I am JSPang'`
+
+    `}`
+
+  `}`
+
+`}`
+
+`</script>`
+
+`<style scoped>`
+
+`</style>`
+
+### 3、在components目录下新建两个组件模板 Hi1.vue 和 Hi2.vue
+- 新建的模板和Hi.vue没有太多的差别，知识改变了data中message的值，也就是输出的结果不太一样了。
+- Hi1.vue
+
+`<template>`
+
+  `<div class="hello">`
+
+    `<h1>{{ msg }}</h1>`
+
+  `</div>`
+
+`</template>`
+
+`<script>`
+
+`export default {`
+
+  `name: 'hi',`
+
+  `data () {`
+
+    `return {`
+
+      `msg: 'Hi, I am Hi1!'`
+
+    `}`
+
+  `}`
+
+`}`
+
+`</script>`
+
+- Hi2.vue
+
+`<template>`
+
+  `<div class="hello">`
+
+    `<h1>{{ msg }}</h1>`
+
+  `</div>`
+
+`</template>`
+
+`<script>`
+
+`export default {`
+
+  `name: 'hi',`
+
+  `data () {`
+
+    `return {`
+
+      `msg: 'Hi, I am Hi2'`
+
+    `}`
+
+  `}`
+
+`}`
+
+### 4、修改router/index.js代码
+- 我们现在导航有了，母模板和子模板也有了，只要改变我们的路由配置文件就可以了。子路由的写法是在原有的路由配置下加入children字段。
+
+`children:[`
+
+`{path:'/',component:xxx},`
+
+`{path:'xx',component:xxx},`
+
+`]`
+
+- children字段后边跟的是个数组，数组里和其他配置路由基本相同，需要配置path和component。具体看一下这个子路由的配置写法。
+
+`import Vue from 'vue'   `
+
+`import Router from 'vue-router'  `
+
+`import Hello from '@/components/Hello'  `
+
+`import Hi from '@/components/Hi' `
+
+`import Hi1 from '@/components/Hi1' `
+
+`import Hi2 from '@/components/Hi2' `
+ 
+`Vue.use(Router) `
+ 
+`export default new Router({`
+
+  `routes: [             `
+
+    `{                    `
+
+      `path: '/',        `
+
+      `name: 'Hello',     `
+
+      `component: Hello   `
+
+    `},{`
+
+      `path:'/hi',`
+
+      `component:Hi,`
+
+      `children:[`
+
+        `{path:'/',component:Hi},`
+
+        `{path:'hi1',component:Hi1},`
+
+        `{path:'hi2',component:Hi2},`
+
+      `]`
+
+    `}`
+
+  `]`
+
+`})`
+
+- 需要注意的是，在配置路由文件前，需要先用import引入Hi1和Hi2。
+- 总结：
 
 
 
