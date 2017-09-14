@@ -590,6 +590,7 @@
 `})`
 
 - 这里我们设置了goback路由，但是它并没有配置任何component（组件），而是直接redirect到path:’/’下了，这就是一个简单的重新定向。
+
 ### 2、重定向时传递参数
 - 我们已经学会了通过url来传递参数，那我们重定向时如果也需要传递参数怎么办？其实vue也已经为我们设置好了，我们只需要在ridirect后边的参数里复制重定向路径的path参数就可以了。可能你看的有点晕，我们来看一段代码：
 
@@ -702,4 +703,193 @@
 
 ## 九、mode的设置和404页面的处理
 - 在学习过渡效果的时候，我们学了mode的设置，但是在路由的属性中还有一个mode。这节课我们就学习一下另一个mode模式和404页面的设置。
+
+### 1、mode的两个值
+- （1）histroy:当你使用 history 模式时，URL 就像正常的 url，例如 http://jsapng.com/lms/，也好看！
+- （2）hash:默认’hash’值，但是hash看起来就像无意义的字符排列，不太好看也不符合我们一般的网址浏览习惯。
+
+### 2、404页面的设置：
+- 用户会经常输错页面，当用户输错页面时，我们希望给他一个友好的提示，为此美工都会设计一个漂亮的页面，这个页面就是我们常说的404页面。vue-router也为我们提供了这样的机制.
+- （1）设置我们的路由配置文件（/src/router/index.js）：
+
+`{`
+
+   `path:'*',`
+
+   `component:Error`
+
+`}`
+
+ - 这里的path:’*’就是找不到页面时的配置，component是我们新建的一个Error.vue的文件。
+
+- （2）新建404页面：
+   - 在/src/components/文件夹下新建一个Error.vue的文件。简单输入一些有关错误页面的内容。
+   
+`   <template>`
+
+    `<div>`
+
+        `<h2>{{ msg }}</h2>`
+
+    `</div>`
+
+`</template>`
+
+`<script>`
+
+`export default {`
+
+  `data () {`
+
+    `return {`
+
+      `msg: 'Error:404'`
+
+    `}`
+
+  `}`
+
+`}`
+
+`</script>`
+
+- （3）我们在用<router-link>瞎写一个标签的路径。
+
+` <router-link to="/bbbbbb">我是瞎写的</router-link> |`
+
+## 十、路由中的钩子
+- 我们知道一个组件从进入到销毁有很多的钩子函数，同样在路由中也设置了钩子函数。路由的钩子选项可以写在路由配置文件中，也可以写在我们的组件模板中。我们这节课就介绍这两种钩子函数的写法。
+### 1、路由配置文件中的钩子函数
+- 我们可以直接在路由配置文件（/src/router/index.js）中写钩子函数。但是在路由文件中我们只能写一个beforeEnter,就是在进入此路由配置时。先来看一段具体的代码：
+
+`{`
+
+      `path:'/params/:newsId(\\d+)/:newsTitle',`
+
+      `component:Params,`
+
+      `beforeEnter:(to,from,next)=>{`
+
+        `console.log('我进入了params模板');`
+
+        `console.log(to);`
+
+        `console.log(from);`
+
+        `next();`
+
+`},`
+
+- 我们在params路由里配置了bdforeEnter得钩子函数，函数我们采用了ES6的箭头函数，需要传递三个参数。我们并在箭头函数中打印了to和from函数。具体打印内容可以在控制台查看object。
+- 三个参数：
+  - （1）to:路由将要跳转的路径信息，信息是包含在对像里边的。
+  - （2）from:路径跳转前的路径信息，也是一个对象的形式。
+  - （3）next:路由的控制参数，常用的有next(true)和next(false)。
+
+### 2、写在模板中的钩子函数
+- 在配置文件中的钩子函数，只有一个钩子-beforeEnter，如果我们写在模板中就可以有两个钩子函数可以使用：
+  - beforeRouteEnter：在路由进入前的钩子函数。
+  - beforeRouteLeave：在路由离开前的钩子函数。
+
+`  export default {`
+
+  `name: 'params',
+`
+  `data () {`
+
+    `return {`
+
+      `msg: 'params page'`
+
+    `}`
+
+  `},`
+
+  `beforeRouteEnter:(to,from,next)=>{`
+
+    `console.log("准备进入路由模板");`
+
+    `next();`
+
+  `},`
+
+  `beforeRouteLeave: (to, from, next) => {`
+
+    `console.log("准备离开路由模板");`
+
+    `next();`
+
+  `}`
+
+`}`
+
+`</script>`
+
+- 这是我们写在params.vue模板里的路由钩子函数。它可以监控到路由的进入和路由的离开，也可以轻易的读出to和from的值。
+
+## 十一、编程式导航
+- 这是这篇文章的最后一节，前10节课的导航都是用<router-link>标签或者直接操作地址栏的形式完成的，那如果在业务逻辑代码中需要跳转页面我们如何操作？这就是我们要说的编程式导航，顾名思义，就是在业务逻辑代码中实现导航。
+### 1、this.$router.go(-1) 和 this.$router.go(1)
+- 这两个编程式导航的意思是后退和前进，功能跟我们浏览器上的后退和前进按钮一样，这在业务逻辑中经常用到。比如条件不满足时，我们需要后退。
+router.go(-1)代表着后退，我们可以让我们的导航进行后退，并且我们的地址栏也是有所变化的。
+- 1、我们先在app.vue文件里加入一个按钮，按钮并绑定一个goback( )方法。
+ 
+  `<button @click="goback">后退</button>`
+
+- 2、在我们的script模块中写入goback()方法，并使用this.$router.go(-1),进行后退操作。
+
+`<script>`
+
+`export default {`
+
+  `name: 'app',`
+
+  `methods:{`
+
+    `goback(){`
+
+      `this.$router.go(-1);`
+
+    `}`
+
+  `}`
+
+`}`
+
+`</script>`
+
+- 打开浏览器进行预览，这时我们的后退按钮就可以向以前的网页一样后退了。
+- router.go(1):代表着前进，用法和后退一样
+
+### 2、this.$router.push(‘/xxx ‘)
+- 这个编程式导航都作用就是跳转，比如我们判断用户名和密码正确时，需要跳转到用户中心页面或者首页，都用到这个编程的方法来操作路由。
+- 我们设置一个按钮，点击按钮后回到站点首页。
+   - 1、先编写一个按钮，在按钮上绑定goHome( )方法。
+
+    `<button @click="goHome">回到首页</button>`
+
+   - 2.在<script>模块里加入goHome方法，并用this.$router.push(‘/’)导航到首页
+
+`export default {`
+
+  `name: 'app',`
+
+  `methods:{`
+
+    `goback(){`
+
+      `this.$router.go(-1);`
+
+    `},`
+
+    `goHome(){`
+
+      `this.$router.push('/');`
+
+    `}`
+
+  `}`
+
+`}`
+
 
